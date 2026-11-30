@@ -23,6 +23,12 @@ return {
 					UfoFoldedEllipsis = { fg = colors.lavender, bg = colors.surbase },
 					Yank = { bg = "#649dbb" },
 
+					-- Match Ghostty's cursor-color (icy, from the cursor_frozen shader).
+					-- guicursor uses Cursor/lCursor (see snacks.lua), so nvim sets the
+					-- terminal cursor color from these.
+					Cursor = { fg = colors.base, bg = "#80faff" },
+					lCursor = { fg = colors.base, bg = "#80faff" },
+
 					["@markup.heading.1.markdown"] = { fg = "#74c7ec" },
 					RenderMarkdownH1 = { fg = "#74c7ec" },
 					RenderMarkdownH1Bg = { bg = "#364f62" },
@@ -106,76 +112,6 @@ return {
 		opts = { override_by_extension = {
 			["m"] = { icon = "󰻊", name = "MATLAB" },
 		} },
-	},
-
-	-- Animated cursor
-	{
-		"sphamba/smear-cursor.nvim",
-		config = function(_, opts)
-			require("smear_cursor").setup(opts)
-			-- smear_insert_mode = false only suppresses the smear, not particles
-			-- (cursor moves become "jumps", but the particle loop keeps running).
-			-- Toggle particles off in insert/replace mode explicitly.
-			local cfg = require("smear_cursor.config")
-			vim.api.nvim_create_autocmd("ModeChanged", {
-				group = vim.api.nvim_create_augroup("smear_cursor_no_insert_particles", {}),
-				callback = function()
-					local mode = vim.api.nvim_get_mode().mode
-					cfg.particles_enabled = not (mode:sub(1, 1) == "i" or mode:sub(1, 1) == "R")
-				end,
-			})
-		end,
-		opts = {
-			smear_to_cmd = false, -- fixes glitch in noice's cmd/search box
-			smear_insert_mode = false,
-			never_draw_over_target = true, -- don't hide my current position
-			hide_target_hack = true, -- same (?)
-
-			-- Ghostty renders "Symbols for Legacy Computing" (octants etc.) natively.
-			-- Windows Terminal showed replacement characters for these.
-			legacy_computing_symbols_support = true,
-
-			--
-			-- Fire hazard preset from docs:
-			--
-			cursor_color = "#ff4000",
-			particles_enabled = true,
-			-- Preset used stiffness 0.5, trailing_stiffness 0.2, trailing_exponent 5,
-			-- gradient_exponent 0: long, opaque tail that covers text when holding
-			-- w/b (esp. over SSH). Use plugin defaults for a short, fading smear.
-			stiffness = 0.6,
-			trailing_stiffness = 0.45,
-			trailing_exponent = 3,
-			damping = 0.6,
-			gradient_exponent = 1,
-			max_length = 10, -- default 25
-			gamma = 1,
-			particle_spread = 1,
-			particles_per_second = 500,
-			particles_per_length = 50,
-			particle_max_lifetime = 800,
-			particle_max_initial_velocity = 20,
-			particle_velocity_from_cursor = 0.5,
-			particle_damping = 0.15,
-			particle_gravity = -50,
-			min_distance_emit_particles = 0,
-			--
-			-- Snow preset from
-			-- https://old.reddit.com/r/neovim/comments/1p1z43w/particle_effects_in_smearcursornvim_let_it/npx36yh/
-			--
-			-- cursor_color = "Cursor",
-			-- gradient_exponent = 0,
-			-- particles_enabled = true,
-			-- particle_spread = 1,
-			-- particles_per_second = 100,
-			-- particles_per_length = 50,
-			-- particle_max_lifetime = 1500,
-			-- particle_max_initial_velocity = 10,
-			-- particle_velocity_from_cursor = 0,
-			-- particle_random_velocity = 300,
-			-- particle_damping = 0.1,
-			-- particle_gravity = 50,
-		},
 	},
 
 	-- Indent guides
