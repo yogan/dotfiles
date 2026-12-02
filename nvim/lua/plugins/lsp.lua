@@ -185,33 +185,4 @@ return {
 			vim.diagnostic.config({ virtual_text = false })
 		end,
 	},
-
-	-- Code Lens line
-	{
-		"oribarilan/lensline.nvim",
-		branch = "release/2.x",
-		event = "LspAttach",
-		opts = {
-			profiles = {
-				{
-					name = "minimal",
-					providers = {
-						{
-							name = "usages",
-							show_zero = true,
-							breakdown = false,
-							icon_for_single = "󰌹 ",
-						},
-						{ name = "last_author" },
-					},
-					style = {
-						highlight = "LspInlayHint",
-						placement = "inline",
-						prefix = "",
-						render = "focused",
-					},
-				},
-			},
-		},
-	},
 }

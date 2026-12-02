@@ -24,7 +24,6 @@
   "idris2-nvim": { "branch": "main", "commit": "ec0fb7f22feeaa8d454e2b11675ae4c493228833" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
   "lazydev.nvim": { "branch": "main", "commit": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d" },
-  "lensline.nvim": { "branch": "release/2.x", "commit": "4fafcfaeedac2d20bd5902213393982c4218bc3a" },
   "live-rename.nvim": { "branch": "main", "commit": "205bddec4bf1276c81a03777f8335d4ad034ae03" },
   "lspkind-nvim": { "branch": "master", "commit": "c7274c48137396526b59d86232eabcdc7fed8a32" },
   "lualine.nvim": { "branch": "master", "commit": "221ce6b2d999187044529f49da6554a92f740a96" },

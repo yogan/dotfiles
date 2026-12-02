@@ -198,7 +198,6 @@ return {
 				git_signs = false,
 				git_sign_column = false,
 				diag_virtual_text = false,
-				code_lens = false,
 			},
 			win = {
 				-- Based on the default from:
@@ -405,21 +404,6 @@ return {
 				end,
 			})
 			:map("<leader>tv")
-
-		Snacks.toggle
-			.new({
-				id = "code_lens",
-				name = "󱡴 Code Lens",
-				get = function() return require("lensline").is_enabled() end,
-				set = function(state)
-					if state then
-						require("lensline").enable()
-					else
-						require("lensline").disable()
-					end
-				end,
-			})
-			:map("<leader>tl")
 
 		Snacks.toggle
 			.new({
