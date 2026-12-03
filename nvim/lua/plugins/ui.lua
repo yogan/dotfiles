@@ -29,6 +29,16 @@ return {
 					Cursor = { fg = colors.base, bg = "#80faff" },
 					lCursor = { fg = colors.base, bg = "#80faff" },
 
+					-- Glow markers: blue and yellow moved a few steps in blue, which
+					-- look the same but glow in Ghostty's "Advent of Code"
+					-- effect (see "Glowing text" in
+					-- ~/env/.config/ghostty/shaders/fx/aoc.glsl). Functions and
+					-- methods, classes and types: the treesitter and LSP groups link
+					-- to these two, constructors are set on their own.
+					Function = { fg = "#89b4f4" },
+					Type = { fg = "#f9e2b5" },
+					["@constructor"] = { fg = "#f9e2b5" },
+
 					["@markup.heading.1.markdown"] = { fg = "#74c7ec" },
 					RenderMarkdownH1 = { fg = "#74c7ec" },
 					RenderMarkdownH1Bg = { bg = "#364f62" },
