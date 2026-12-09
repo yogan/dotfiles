@@ -121,6 +121,10 @@ return {
 			select_map("ic", "@class.inner", "Select inner class")
 			select_map("af", "@function.outer", "Select outer function")
 			select_map("if", "@function.inner", "Select inner function")
+			-- Function calls, e.g. for refactorings: <leader>rvaF extracts the
+			-- call under the cursor into a variable, <leader>rfaF into a function
+			select_map("aF", "@call.outer", "Select outer call")
+			select_map("iF", "@call.inner", "Select inner call (arguments)")
 			select_map("aa", "@parameter.outer", "Select outer argument")
 			select_map("ia", "@parameter.inner", "Select inner argument")
 			select_map("al", "@loop.outer", "Select outer loop")

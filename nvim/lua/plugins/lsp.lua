@@ -160,16 +160,77 @@ return {
 			local live_rename = require("live-rename")
 			vim.keymap.set(
 				"n",
-				"<leader>r",
+				"<leader>rr",
 				live_rename.map({ text = "", insert = true }),
-				{ desc = "LSP rename (clear)" }
+				{ desc = "Refactor: rename (clear)" }
 			)
 			vim.keymap.set( --
 				"n", --
-				"<leader>R",
+				"<leader>rR",
 				live_rename.map(),
-				{ desc = "LSP rename (modify)" }
+				{ desc = "Refactor: rename (modify)" }
 			)
+		end,
+	},
+
+	-- Treesitter/LSP-based refactorings (inline/extract variable/function).
+	-- Uses Neovim's core treesitter and ships its own queries, so no
+	-- nvim-treesitter needed. async.nvim is only required on Neovim 0.12.
+	-- All refactorings (incl. live-rename above) live under <leader>r.
+	{
+		-- Fork of ThePrimeagen/refactoring.nvim. Branch `local` merges the fix
+		-- branches (open as PRs upstream): extract function returns expressions
+		-- and passes comprehension variables, inline var works from usages and
+		-- skips needless parens, and async.nvim is found despite nvim-ufo's
+		-- `async` module. A checkout in ~/src is used instead, if present (then
+		-- lazy doesn't update lazy-lock.json: set its commit to `local` by hand).
+		"yogan/refactoring.nvim",
+		branch = "local",
+		dir = vim.uv.fs_stat(vim.fn.expand("~/src/refactoring.nvim")) and vim.fn.expand("~/src/refactoring.nvim") or nil,
+		dependencies = { "lewis6991/async.nvim" },
+		lazy = false,
+		config = function()
+			-- Map each refactoring buffer-locally, and only where the plugin
+			-- ships the treesitter queries it needs for the buffer's language.
+			-- inline_func is left out on purpose: Lua only, and even there it
+			-- mangles calls nested in expressions (`return #f(x)` -> `return #`).
+			local refactorings = {
+				{ "<leader>ri", "inline_var", "inline variable", { "refactor_reference", "refactor_variable" } },
+				{ "<leader>rv", "extract_var", "extract variable", { "refactor_scope", "refactor_output_statement" } },
+				{
+					"<leader>rf",
+					"extract_func",
+					"extract function",
+					{ "refactor_reference", "refactor_scope", "refactor_output_function", "refactor_input_function" },
+				},
+			}
+
+			local function map_refactorings(buf)
+				local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+				if not lang then return end
+				for _, r in ipairs(refactorings) do
+					local lhs, fn, desc, queries = unpack(r)
+					local supported = vim.iter(queries):all(function(q)
+						return #vim.treesitter.query.get_files(lang, q) > 0
+					end)
+					if supported then
+						vim.keymap.set({ "n", "x" }, lhs, function()
+							return require("refactoring")[fn]()
+						end, { buffer = buf, expr = true, desc = "Refactor: " .. desc })
+					end
+				end
+			end
+
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("refactoring-keymaps", { clear = true }),
+				callback = function(ev) map_refactorings(ev.buf) end,
+			})
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				if vim.bo[buf].filetype ~= "" then map_refactorings(buf) end
+			end
+
+			local ok, wk = pcall(require, "which-key")
+			if ok then wk.add({ { "<leader>r", group = "Refactor" } }) end
 		end,
 	},
 
