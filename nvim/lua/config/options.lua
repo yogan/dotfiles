@@ -61,4 +61,11 @@ vim.cmd([[
 -- On Windows (within WSL) this requires win32yank:
 -- scoop install win32yank
 -- sudo ln -s /home/yogan/winhome/scoop/shims/win32yank.exe /usr/local/bin/win32yank
-vim.opt.clipboard = "unnamedplus"
+--
+-- Over SSH the clipboard goes through OSC 52, and every paste would ask the
+-- terminal to read the local clipboard (Ghostty shows a permission dialog).
+-- There, plain yank/put stay in nvim's own registers; "+y / <leader>y still
+-- copies to the local clipboard, and Cmd+V pastes from it.
+if not (vim.env.SSH_TTY or vim.env.SSH_CONNECTION) then
+	vim.opt.clipboard = "unnamedplus"
+end
