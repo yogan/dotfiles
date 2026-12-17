@@ -67,6 +67,19 @@ return {
 			local ft = require("Comment.ft")
 			ft.set("gitconfig", "# %s") -- default is ; but all my stuff uses # (both work)
 
+			-- Comment.nvim (unmaintained) expects vim.treesitter.get_parser() to
+			-- throw when a buffer has no parser, but since Neovim 0.12 it returns
+			-- nil. In filetypes without a parser (e.g. conf) toggling then fails
+			-- with a "[Comment.nvim] nil" warning. Fall back to the filetype's
+			-- commentstring in that case.
+			local calculate = ft.calculate
+			ft.calculate = function(ctx)
+				if not vim.treesitter.get_parser(0, nil, { error = false }) then
+					return ft.get(vim.bo.filetype, ctx.ctype)
+				end
+				return calculate(ctx)
+			end
+
 			if vim.g.neovide then
 				vim.keymap.set("n", "<C-/>", "<Plug>(comment_toggle_linewise_current)", { desc = "Toggle comment" })
 				vim.keymap.set("v", "<C-/>", "<Plug>(comment_toggle_linewise_visual)", { desc = "Toggle comment" })
