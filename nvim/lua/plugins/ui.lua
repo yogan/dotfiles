@@ -82,6 +82,10 @@ return {
 
 			vim.api.nvim_set_hl(0, "ExtraWhitespace", { link = "DiagnosticVirtualTextError" })
 			vim.cmd("colorscheme catppuccin")
+
+			-- The colors of the look Ghostty FX has on, if any
+			local look = vim.fn.expand("~/.config/ghostty/fx-theme/nvim.lua")
+			if vim.uv.fs_stat(look) then dofile(look) end
 		end,
 	},
 
