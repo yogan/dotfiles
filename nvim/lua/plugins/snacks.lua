@@ -439,6 +439,19 @@ return {
 
 		Snacks.toggle
 			.new({
+				id = "colorcolumn",
+				name = "󰟀 Color Columns",
+				get = function() return vim.g.show_colorcolumn == true end,
+				set = function(state)
+					vim.g.show_colorcolumn = state
+					-- apply to the current window, see autocmds.lua
+					vim.api.nvim_exec_autocmds("WinEnter", { group = "yogan-autocmds" })
+				end,
+			})
+			:map("<leader>to")
+
+		Snacks.toggle
+			.new({
 				id = "relativenumber",
 				name = " Relative Line Numbers",
 				get = function() return vim.wo.relativenumber end,

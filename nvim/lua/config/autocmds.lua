@@ -63,7 +63,7 @@ local no_colorcolumn_fts = {
 
 vim.api.nvim_create_autocmd("FileType", {
 	group = group,
-	desc = "Disable color column and cursor line for certain filetypes",
+	desc = "Disable cursor line for certain filetypes",
 	pattern = "*",
 	callback = function()
 		if vim.tbl_contains(fully_ignore_fts, vim.bo.filetype) then
@@ -75,17 +75,12 @@ vim.api.nvim_create_autocmd("FileType", {
 		else
 			vim.opt_local.cursorline = true
 		end
-		if vim.tbl_contains(no_colorcolumn_fts, vim.bo.filetype) then
-			vim.opt_local.colorcolumn = "0"
-		else
-			vim.opt_local.colorcolumn = "+1,+20"
-		end
 	end,
 })
 
 vim.api.nvim_create_autocmd("WinEnter", {
 	group = group,
-	desc = "Enable color column and cursor line for active window",
+	desc = "Enable cursor line for active window",
 	pattern = "*",
 	callback = function()
 		if vim.tbl_contains(fully_ignore_fts, vim.bo.filetype) then
@@ -95,9 +90,30 @@ vim.api.nvim_create_autocmd("WinEnter", {
 		if not vim.tbl_contains(no_cursorline_fts, vim.bo.filetype) then
 			vim.opt_local.cursorline = true
 		end
-		if not vim.tbl_contains(no_colorcolumn_fts, vim.bo.filetype) then
-			vim.opt_local.colorcolumn = "+1,+20"
+	end,
+})
+
+-- Color columns are off unless toggled on with <leader>to (see snacks.lua).
+-- Filetypes that should always have some set `vim.b.colorcolumn` in ftplugin/.
+-- BufEnter is needed because Vim remembers the option per buffer and window, so
+-- going back to a buffer would bring back its state from before the toggle.
+vim.api.nvim_create_autocmd({ "FileType", "WinEnter", "BufEnter" }, {
+	group = group,
+	desc = "Set color columns for active window",
+	pattern = "*",
+	callback = function()
+		if vim.tbl_contains(fully_ignore_fts, vim.bo.filetype) then
+			return
 		end
+
+		local columns = vim.b.colorcolumn
+		if not columns and vim.g.show_colorcolumn then
+			columns = "+1,+20"
+		end
+		if vim.tbl_contains(no_colorcolumn_fts, vim.bo.filetype) then
+			columns = nil
+		end
+		vim.opt_local.colorcolumn = columns or "0"
 	end,
 })
 
