@@ -37,7 +37,7 @@ vim.opt.signcolumn = "yes"
 
 vim.opt.updatetime = 50
 
-vim.opt.wrap = true
+vim.opt.wrap = false -- toggle with <leader>tw
 vim.opt.textwidth = 80
 
 vim.opt.cursorline = true
